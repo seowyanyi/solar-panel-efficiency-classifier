@@ -1,0 +1,226 @@
+# Yan Yi's AIAP 18 TA submission
+**Full name:** Seow Yan Yi
+
+**Email:** seow.yanyi@gmail.com
+
+## Folder Structure
+```
+.
+├── .github
+├── data # this is not submitted
+│   └── weather.db
+├── src
+│   ├── data_loader.py
+│   ├── preprocessor.py
+│   ├── feature_engineer.py
+│   ├── data_splitter.py
+│   ├── model_trainer.py
+│   ├── model_evaluator.py
+│   ├── experiment_manager.py
+│   ├── config.py
+│   └── main.py
+├── experiments
+│   └── results.json
+├── README.md
+├── eda.ipynb
+├── requirements.txt
+└── run.sh
+```
+
+## Key EDA findings
+### Country is Singapore
+The temperature, rainfall pattern, high humidity, good air quality with occassional haze seems to correspond to typical weather data in Singapore.
+
+The naming of *north south east west central* in `air_quality.db` is also another clue that it is Singapore, as these are the typical directional names Singapore uses.
+
+### Dew Point Category
+In humid singapore, dew point is mostly high or very high on most days. Rainfall, cloud cover are much better predictors of how much sunlight reaches our solar panels.
+
+**As such, I will not use these two features in my machine learning models.**
+
+### Rainfall
+This section is about the following features
+
+```
+Daily Rainfall Total (mm)
+Highest 30 Min Rainfall (mm)
+Highest 60 Min Rainfall (mm)
+Highest 120 Min Rainfall (mm)
+```
+
+**Rainfall patterns**
+- As expected, low rainfall corresponds to higher solar panel efficiency. The predictive power is **strong**
+- The data for rainfall is also skewed, with a minority of very high rainfall days
+- Above a certain amount of rainfall, the solar panel efficiency is almost always low.
+
+**Feature engineering**
+- To more clearly express the relationship between rainfall and solar panel efficiency, I will use a new boolean variable called `mostly_no_rain`, for daily total rainfall below 5mm
+- `mostly_no_rain` will replace the original rainfall features
+
+### Wet bulb temperature
+I suspect there's error in the data here. It could be a sensor data collection error. 
+
+The wet bulb temperature also isn't too critical because I still have the dry bulb temperatures, humidity etc. Which correlate to wet bulb temperature.
+
+**I will not be using this column for my machine learning pipeline.**
+
+### Min and Max temperature
+As expected, there are more days with low solar panel efficiency when temperature is low - likely because it also corresponds to high rainfall or high cloud cover.
+
+### Wind speed and wind direction
+Wind alone is a weak predictor. Because whether big or small wind, the sun reaching solar panels can either be a lot or very little. 
+
+Wind direction is also a weak predictor. Although wind can blow clouds away, we already have cloud cover variable.
+
+**Thus I will not be using wind features**
+
+### Sunshine duration and cloud cover 
+We see some interesting results here:
+- The **longer** the sunshine duration, the higher the solar panel efficiency
+- The **less** the cloud cover, the higher the solar panel efficiency
+
+This is very expected, because solar panel efficiency is directly related to the amount of sunlight reaching it
+
+Thus these two features are strong predictors.
+
+### Relative humidity
+
+Singapore has a very high relative humidity - whether rain or shine. Thus this feature is not a strong predictor of Daily Solar Panel Efficiency. 
+
+**As such I will not be using this feature in my machine learning models**, given I have rainfall data, cloud cover, sunshine duration - which are much better predictors
+
+### Air pressure
+Air pressure also doesn't seem to have much correlation to Daily Solar Panel Efficiency
+
+Which makes sense because air pressure itself doesn't directly affect the physical or operational characteristics of solar panels.
+
+**I will also ignore this feature in favour of stronger predictors**
+
+### Date
+**Grouping by month** is useful to deduce weather patterns. There is a clear seasonal relationship between different months.
+
+`month` will be one of the engineered features, derived from `date`
+
+### Air quality
+From the pm25_band and psi_band analysis, there are little values that are of unhealthy levels. And even when the air quality reaches unhealthy levels, the mean daily solar efficiency doesn't seem to change much.
+
+This could be because
+- While increasing pm25 and haze could reduce sunlight reaching solar panels by a bit, cloud cover, sunlight duration and rainfall have much stronger effects.
+- In Singapore, haze is usually caused by neighboring countries, especially Indonesia
+- These fires are often deliberately set to clear land for agriculture, particularly during the drier and hotter months with less rain. Which also means the stronger predictors - cloud cover, sunlight duration and rainfall - take more effect
+
+**Based on the above analysis, we can safely ignore the air quality dataset without adversely impacting our machine learning models**
+
+### data_ref
+`data_ref` can be dropped. UUID / ID type of data doesn't help in our classification task.
+
+## Feature engineering
+### Features used
+| Feature Name | Original Type | Original Features | Preprocessing | Final Format | Reasoning |
+|--------------|---------------|-------------------|---------------|--------------|-----------|
+| Daily Solar Panel Efficiency | Categorical | N/A | Label Encoding (low: 1, medium: 2, high: 3) | Int | Target variable |
+| month | Datetime | date | Extract month number | Int | Capture seasonal patterns |
+| mostly_no_rain | Numeric | Daily Rainfall Total (mm) | Created boolean (True if rainfall < 5mm, else False) | Boolean | Simplify rainfall impact |
+| Sunshine Duration (hrs) | Numeric | N/A | No change | Float | Strong predictor of efficiency |
+| Cloud Cover (%) | Numeric | N/A | No change | Float | Strong predictor of efficiency |
+| Min Temperature (deg C) | Numeric | N/A | No change | Float | Indicator of overall weather conditions |
+| Maximum Temperature (deg C) | Numeric | N/A | No change | Float | Indicator of overall weather conditions |
+
+Note: General data cleaning steps applied to all retained features:
+1. Removed duplicate entries based on date
+2. Cleaned string features - Trim whitespace, convert all letters to lowercase, replace spaces with underscores
+3. Removed invalid values and fix dirty data
+4. Checked and corrected data types
+5. Handled any remaining null values through appropriate imputation methods (described in more detail in EDA)
+
+### Removed features
+| Feature Name | Original Type | Reasoning for Removal |
+|--------------|---------------|------------------------|
+| data_ref | Alphanumeric | Not predictive, unique identifier |
+| Wet bulb temperature | Numeric | Suspected data error, redundant with other features |
+| Highest 30/60/120 Min Rainfall | Numeric | Replaced by mostly_no_rain |
+| Min/Max Wind Speed | Numeric | Weak predictor |
+| Wind Direction | Categorical | Weak predictor |
+| Relative Humidity (%) | Numeric | Mostly high in Singapore, weak predictor |
+| Air Pressure (hPa) | Numeric | No direct correlation with efficiency |
+| Dew Point Category | Categorical | Mostly high in Singapore, weak predictor |
+
+*All attributes in `air_quality.db` are not used because there is minimal impact on solar efficiency compared to weather variables
+
+## Pipeline Stages
+
+### 1. Data Loader
+- **Input**: Database path and table name (from `config.py`)
+- **Output**: Pandas DataFrame containing raw data
+- **Function**: Loads raw data from the SQLite database into memory
+
+### 2. Pre Processor
+- **Input**: Raw Pandas DataFrame
+- **Output**: Cleaned Pandas DataFrame
+- **Function**: Cleans the data by handling missing values, removing duplicates, and standardizing formats
+
+### 3. Feature Engineer
+- **Input**: Cleaned Pandas DataFrame
+- **Output**: Feature-engineered Pandas DataFrame
+- **Function**: Creates new features, transforms existing ones, and selects relevant features for modeling
+
+### 4. Data Splitter
+- **Input**: Feature-engineered Pandas DataFrame
+- **Output**: Training and testing datasets
+- **Function**: Splits the data into training and testing sets
+
+### 5. Model Trainer
+- **Input**: Training dataset
+- **Output**: Trained model object
+- **Function**: Trains machine learning models on the prepared data
+
+### 6. Model Evaluator
+- **Input**: Trained model and testing dataset
+- **Output**: Evaluation metrics and performance report
+- **Function**: Evaluates the trained model using various metrics and produces a comprehensive performance report
+
+### 7. Experiment Manager
+- **Input**: Pipeline configuration from `config.py`
+- **Output**: Experiment results and logs
+- **Function**: Orchestrates the entire pipeline, manages multiple experiments, and logs results
+
+#### Entry point
+
+`main.py` is the entry point for our machine learning pipeline. It coordinates
+the execution of all pipeline stages through the Experiment Manager.
+
+## Setup and Installation
+1. Install the required dependencies:
+   `pip install -r requirements.txt`
+2. Ensure the SQLite database file `dbname.db` is placed in the `data` directory
+
+### Usage
+
+To run the entire pipeline:
+`./run.sh`
+
+Or, to run individual modules for testing:
+
+`python3 src/data_loader.py`
+
+`python3 src/preprocessor.py`
+
+... and so on for other modules
+
+## Configuration
+Adjust the pipeline parameters in `src/config.py`. This includes:
+
+- Database connection details
+- Preprocessing steps
+- Test data split proportion
+- Model hyperparameters
+
+## Experiments
+Experiment results are stored in `experiments/`. Use these to compare different model configurations and feature sets.
+
+## ML Model choice
+Explanation of your choice of models
+
+## Evaluation of models
+Evaluation of the models developed. Any metrics used in the evaluation should also be
+explained.
