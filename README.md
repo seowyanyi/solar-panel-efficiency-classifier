@@ -205,7 +205,7 @@ the execution of all pipeline stages through the Experiment Manager.
 
 To run the entire pipeline:
 `./run.sh` or
-`./run.sh --description "description about your experiment`
+`./run.sh --description "description about your experiment"`
 
 Or, to run individual modules for testing:
 
