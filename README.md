@@ -13,6 +13,7 @@
 │   ├── data_loader.py
 │   ├── preprocessor.py
 │   ├── feature_engineer.py
+│   ├── helper.py
 │   ├── data_splitter.py
 │   ├── model_trainer.py
 │   ├── model_evaluator.py
@@ -150,6 +151,8 @@ Note: General data cleaning steps applied to all retained features:
 | Dew Point Category | Categorical | Mostly high in Singapore, weak predictor |
 
 *All attributes in `air_quality.db` are not used because there is minimal impact on solar efficiency compared to weather variables
+
+**I have removed many less important features due to the relatively small sample size, to reduce chances of overfitting.**
 
 ## Pipeline Stages
 
