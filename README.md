@@ -65,7 +65,11 @@ The wet bulb temperature also isn't too critical because I still have the dry bu
 **I will not be using this column for my machine learning pipeline.**
 
 ### Min and Max temperature
-As expected, there are more days with low solar panel efficiency when temperature is low - likely because it also corresponds to high rainfall or high cloud cover.
+Both min and max temperature have narrow temperatrue ranges -  which means solar panels in Singapore operate under fairly consistent temperature conditions year round. Modern solar panels are designed to operate efficiently within a much wider temperature range than what Singapore experiences. Thus these small temperature variations are unlikely to cause significant fluctuations in solar panel efficiency. 
+
+The temperature range between min and max was also computed. However, this too showed little direct correlation with efficiency.
+
+Based on the above reasons, I will be excluding all temperature data from my machine learning model due to its small variation and weak correlation with efficiency levels. This is to reduce noise in the model, given we have much stronger predictors like rainfall, cloud cover, sunshine hours
 
 ### Wind speed and wind direction
 Wind alone is a weak predictor. Because whether big or small wind, the sun reaching solar panels can either be a lot or very little. 
@@ -123,8 +127,6 @@ This could be because
 | mostly_no_rain | Numeric | Daily Rainfall Total (mm) | Created boolean (True if rainfall < 5mm, else False) | Boolean | Simplify rainfall impact |
 | Sunshine Duration (hrs) | Numeric | N/A | No change | Float | Strong predictor of efficiency |
 | Cloud Cover (%) | Numeric | N/A | No change | Float | Strong predictor of efficiency |
-| Min Temperature (deg C) | Numeric | N/A | No change | Float | Indicator of overall weather conditions |
-| Maximum Temperature (deg C) | Numeric | N/A | No change | Float | Indicator of overall weather conditions |
 
 Note: General data cleaning steps applied to all retained features:
 1. Removed duplicate entries based on date
@@ -137,6 +139,8 @@ Note: General data cleaning steps applied to all retained features:
 | Feature Name | Original Type | Reasoning for Removal |
 |--------------|---------------|------------------------|
 | data_ref | Alphanumeric | Not predictive, unique identifier |
+| Min Temperature (deg C) | Numeric | Small variability, temperature weak predictor |
+| Max Temperature (deg C) | Numeric | Small variability, temperature weak predictor |
 | Wet bulb temperature | Numeric | Suspected data error, redundant with other features |
 | Highest 30/60/120 Min Rainfall | Numeric | Replaced by mostly_no_rain |
 | Min/Max Wind Speed | Numeric | Weak predictor |
