@@ -6,16 +6,19 @@ default_config = {
     'models': {
         'logistic_regression': {
             'solver': 'lbfgs',
-            'max_iter': 1000
+            'max_iter': 1000,
+            'class_weight': 'balanced'
         },
         'random_forest': {
-            'n_estimators': 100, 
-            'max_depth': 10
+            'n_estimators': 50, 
+            'max_depth': 10,
+            'class_weight': 'balanced'
         },
         'svm': {
-            'kernel': 'rbf',
+            'kernel': 'linear',
             'C': 1.0,
-            'gamma': 'scale'
+            'gamma': 'scale',
+            'class_weight': 'balanced'
         }
     },    
     'target_column': 'daily_solar_efficiency_encoded'

@@ -1,0 +1,75 @@
+{
+    "description": "Change SVM kernel to linear",
+    "results": {
+        "logistic_regression": {
+            "test": {
+                "1_important_true_positives": {
+                    "low_as_low_Rate": 73.2,
+                    "high_as_high_Rate": 40.2
+                },
+                "2_serious_misclassifications": {
+                    "low_as_high_Rate": 2.4,
+                    "high_as_low_Rate": 13.9
+                },
+                "3_others": {
+                    "low_as_medium_Rate": 24.4,
+                    "medium_as_low_Rate": 3.4,
+                    "medium_as_medium_Rate": 94.2,
+                    "medium_as_high_Rate": 2.5,
+                    "high_as_medium_Rate": 45.9
+                }
+            },
+            "parameters": {
+                "solver": "lbfgs",
+                "max_iter": 1000
+            }
+        },
+        "random_forest": {
+            "test": {
+                "1_important_true_positives": {
+                    "low_as_low_Rate": 72.4,
+                    "high_as_high_Rate": 65.6
+                },
+                "2_serious_misclassifications": {
+                    "low_as_high_Rate": 5.5,
+                    "high_as_low_Rate": 13.9
+                },
+                "3_others": {
+                    "low_as_medium_Rate": 22.0,
+                    "medium_as_low_Rate": 4.0,
+                    "medium_as_medium_Rate": 92.0,
+                    "medium_as_high_Rate": 4.0,
+                    "high_as_medium_Rate": 20.5
+                }
+            },
+            "parameters": {
+                "n_estimators": 100,
+                "max_depth": 10
+            }
+        },
+        "svm": {
+            "test": {
+                "1_important_true_positives": {
+                    "low_as_low_Rate": 73.2,
+                    "high_as_high_Rate": 46.7
+                },
+                "2_serious_misclassifications": {
+                    "low_as_high_Rate": 3.1,
+                    "high_as_low_Rate": 13.9
+                },
+                "3_others": {
+                    "low_as_medium_Rate": 23.6,
+                    "medium_as_low_Rate": 3.7,
+                    "medium_as_medium_Rate": 93.6,
+                    "medium_as_high_Rate": 2.8,
+                    "high_as_medium_Rate": 39.3
+                }
+            },
+            "parameters": {
+                "kernel": "linear",
+                "C": 1.0,
+                "gamma": "scale"
+            }
+        }
+    }
+}

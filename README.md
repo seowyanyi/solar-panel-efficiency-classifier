@@ -204,7 +204,8 @@ the execution of all pipeline stages through the Experiment Manager.
 ### Usage
 
 To run the entire pipeline:
-`./run.sh`
+`./run.sh` or
+`./run.sh --description "description about your experiment`
 
 Or, to run individual modules for testing:
 
@@ -256,3 +257,167 @@ As such, the most serious misclassifications are high as low and low as high.
 In analysing my confusion matrix, I will focus on 
 1. Improving the true positive scores of `high as high` and `low as low`
 2. Reducing the serious misclassifications of `high as low` and `low as high`
+
+## Model Tuning analysis
+### Experiment `results_22_Jul_2024_16_45_17` - `Run with default hyperparameters:`
+
+Random forest performs the best, followed by logistic regression then svm.
+
+Classifying High efficiency properly seems to perform poorly across all 3 models. In fact SVM had 0% classification rate
+
+```
+Logistic regression
+      ""1_important_true_positives"": {
+         ""low_as_low_Rate"": 73.2,
+         ""high_as_high_Rate"": 40.2
+      },
+      ""2_serious_misclassifications"": {
+         ""low_as_high_Rate"": 2.4,
+         ""high_as_low_Rate"": 13.9
+      },
+
+Random forest
+      ""1_important_true_positives"": {
+         ""low_as_low_Rate"": 74.0,
+         ""high_as_high_Rate"": 65.6
+      },
+      ""2_serious_misclassifications"": {
+         ""low_as_high_Rate"": 4.7,
+         ""high_as_low_Rate"": 13.9
+      },
+
+SVM
+
+      ""1_important_true_positives"": {
+         ""low_as_low_Rate"": 62.2,
+         ""high_as_high_Rate"": 0.0
+      },
+      ""2_serious_misclassifications"": {
+         ""low_as_high_Rate"": 0.0,
+         ""high_as_low_Rate"": 11.5
+      },
+```
+
+Let me try to change the kernel to linear
+### Experiment `results_22_Jul_2024_17_05_32` -	`Change SVM kernel to linear`
+```
+SVM
+      ""1_important_true_positives"": {
+            ""low_as_low_Rate"": 73.2,
+            ""high_as_high_Rate"": 46.7
+         },
+      ""2_serious_misclassifications"": {
+         ""low_as_high_Rate"": 3.1,
+         ""high_as_low_Rate"": 13.9
+      },
+
+```
+For SVM:
+high_as_high_Rate improved significantly from 0 to 46.7%
+low_as_low_Rate improved from 62.2% to 73.2%, which is quite a big jump
+
+This could be because the RBF kernel is a more complex, non-linear decision boundary. Which failed to generalise well for high class. Furthermore, I also kept the number of features used for Machine Learning model to only the essentials. Which could mean the RBF kernel did not have enough datapoints to generalise
+
+There is a noticeable class imbalance, with the medium class being more than twice as frequent as either high or low. This imbalance can significantly affect model performance, SVM which is sensitive to class distribution"
+
+Let us try to change the weight balance
+
+### Experiment `results_22_Jul_2024_17_18_14` -	`Change SVM to balanced class weights`
+```
+SVM
+        ""1_important_true_positives"": {
+            ""high_as_high_Rate"": 73.0,
+            ""low_as_low_Rate"": 73.2
+        },
+        ""2_serious_misclassifications"": {
+            ""high_as_low_Rate"": 13.9,
+            ""low_as_high_Rate"": 7.9
+        },
+```
+
+We see a significant improvement in high_as_high_Rate - from 46.7% to 73%. That means the high efficiency was previously underrepresented, resulting in more bias towards the common classes.  Without balanced weights, the SVM was optimizing for overall accuracy, which can lead to poor performance on minority classes
+
+Let me also try to apply balanced class weights to random forest and logistic regression
+
+### Experiment `results_22_Jul_2024_17_28_42` -	`apply balanced class weights to random forest and logistic regression`
+```
+logistic_regression
+
+""1_important_true_positives"": {
+    ""low_as_low_Rate"": 73.2,
+    ""high_as_high_Rate"": 74.6
+},
+""2_serious_misclassifications"": {
+    ""low_as_high_Rate"": 8.7,
+    ""high_as_low_Rate"": 13.9
+},
+
+random_forest
+""1_important_true_positives"": {
+    ""low_as_low_Rate"": 74.0,
+    ""high_as_high_Rate"": 65.6
+},
+""2_serious_misclassifications"": {
+    ""low_as_high_Rate"": 4.7,
+    ""high_as_low_Rate"": 13.9
+},
+```
+
+There is a significant improvement in logistic regression's ability to predict high efficiency days. We also see the serious misclassifications rise slightly for low_as_high_Rate
+
+There's no change in random forest's critical evaluation metrics. Thus it seems that random forests are inherently more robust to class imbalance in our dataset. The stability of random forest could be due to its ensemble nature and the way it constructs decision trees, which might already be handling the class imbalance to some extent
+
+The fact that logistic regression (and SVM) improved so much with balanced class weights while random forest didn't change suggests that the relationship between our features and the target variable might be more linear than non-linear. This is also supported by the fact that linear SVM kernel significantly outperforms RBF kernel"
+
+
+Thus far, the 3 models all have a decent classification success rate for important true positives of above 70%, except for random forest's high_as_high_Rate.
+
+There is also an interesting result where high_as_low_Rate misclassification is quite high, at 13.9%, for all three models. Potentially I'm missing out some feature which causes us to misclassify these.
+
+First, let me try to improve the high_as_high_Rate for random forest. Perhaps random forest is underfitting, let's see what happens if we increase the model complexity
+
+I will increase n_estimators. Larger number of trees may help to capture more patterns in the data
+
+### Experiment `results_22_Jul_2024_17_51_01` -	`Double random_forest trees from 100 to 200`
+```
+Before
+                ""1_important_true_positives"": {
+                    ""low_as_low_Rate"": 74.0,
+                    ""high_as_high_Rate"": 65.6
+                },
+                ""2_serious_misclassifications"": {
+                    ""low_as_high_Rate"": 4.7,
+                    ""high_as_low_Rate"": 13.9
+                },
+
+After
+                ""1_important_true_positives"": {
+                    ""low_as_low_Rate"": 73.2,
+                    ""high_as_high_Rate"": 65.6
+                },
+                ""2_serious_misclassifications"": {
+                    ""low_as_high_Rate"": 5.5,
+                    ""high_as_low_Rate"": 13.9
+                },
+```
+
+The performance actually decreased slightly (low_as_low_Rate dropped from 74 to 73.2%, misclassification of low_as_high_Rate increased from 4.7% to 5.5%). This suggests the model might have already converged with 100 trees, and adding more trees is not providing additional predictive power. 
+
+Perhaps we can try to reduce the number of trees to 50 instead
+
+### Experiment `results_22_Jul_2024_17_58_05` -	`Decrease random_forest trees to 50`
+
+        ""1_important_true_positives"": {
+            ""high_as_high_Rate"": 65.6,
+            ""low_as_low_Rate"": 73.2
+        },
+        ""2_serious_misclassifications"": {
+            ""high_as_low_Rate"": 13.9,
+            ""low_as_high_Rate"": 4.7
+        },
+
+There is almost no change with 50 trees random forest (compared to 100 trees), but low_as_low_Rate decreased very slightly
+
+This means that the model is pretty stable but might be struggling to capture underlying patterns
+
+I have also left out several features during feature engineering, using only a total of 4 features to do prediction. Perhaps that has led to loss of nuanced information and oversimplication

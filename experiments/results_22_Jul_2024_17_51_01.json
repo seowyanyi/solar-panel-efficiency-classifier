@@ -1,0 +1,78 @@
+{
+    "description": "Double random_forest trees from 100 to 200",
+    "results": {
+        "logistic_regression": {
+            "test": {
+                "1_important_true_positives": {
+                    "low_as_low_Rate": 73.2,
+                    "high_as_high_Rate": 74.6
+                },
+                "2_serious_misclassifications": {
+                    "low_as_high_Rate": 8.7,
+                    "high_as_low_Rate": 13.9
+                },
+                "3_others": {
+                    "low_as_medium_Rate": 18.1,
+                    "medium_as_low_Rate": 3.7,
+                    "medium_as_medium_Rate": 74.5,
+                    "medium_as_high_Rate": 21.8,
+                    "high_as_medium_Rate": 11.5
+                }
+            },
+            "parameters": {
+                "solver": "lbfgs",
+                "max_iter": 1000,
+                "class_weight": "balanced"
+            }
+        },
+        "random_forest": {
+            "test": {
+                "1_important_true_positives": {
+                    "low_as_low_Rate": 73.2,
+                    "high_as_high_Rate": 65.6
+                },
+                "2_serious_misclassifications": {
+                    "low_as_high_Rate": 5.5,
+                    "high_as_low_Rate": 13.9
+                },
+                "3_others": {
+                    "low_as_medium_Rate": 21.3,
+                    "medium_as_low_Rate": 3.7,
+                    "medium_as_medium_Rate": 92.6,
+                    "medium_as_high_Rate": 3.7,
+                    "high_as_medium_Rate": 20.5
+                }
+            },
+            "parameters": {
+                "n_estimators": 200,
+                "max_depth": 10,
+                "class_weight": "balanced"
+            }
+        },
+        "svm": {
+            "test": {
+                "1_important_true_positives": {
+                    "low_as_low_Rate": 73.2,
+                    "high_as_high_Rate": 73.0
+                },
+                "2_serious_misclassifications": {
+                    "low_as_high_Rate": 7.9,
+                    "high_as_low_Rate": 13.9
+                },
+                "3_others": {
+                    "low_as_medium_Rate": 18.9,
+                    "medium_as_low_Rate": 3.7,
+                    "medium_as_medium_Rate": 75.5,
+                    "medium_as_high_Rate": 20.9,
+                    "high_as_medium_Rate": 13.1
+                }
+            },
+            "parameters": {
+                "kernel": "linear",
+                "C": 1.0,
+                "gamma": "scale",
+                "class_weight": "balanced"
+            }
+        }
+    }
+}
