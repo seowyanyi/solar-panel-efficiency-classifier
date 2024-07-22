@@ -122,7 +122,7 @@ This could be because
 ### Features used
 | Feature Name | Original Type | Original Features | Preprocessing | Final Format | Reasoning |
 |--------------|---------------|-------------------|---------------|--------------|-----------|
-| Daily Solar Panel Efficiency | Categorical | N/A | Label Encoding (low: 1, medium: 2, high: 3) | Int | Target variable |
+| Daily Solar Panel Efficiency | Categorical | N/A | Label Encoding (low: 0, medium: 1, high: 2) | Int | Target variable |
 | month | Datetime | date | Extract month number | Int | Capture seasonal patterns |
 | mostly_no_rain | Numeric | Daily Rainfall Total (mm) | Created boolean (True if rainfall < 5mm, else False) | Boolean | Simplify rainfall impact |
 | Sunshine Duration (hrs) | Numeric | N/A | No change | Float | Strong predictor of efficiency |
@@ -223,8 +223,33 @@ Adjust the pipeline parameters in `src/config.py`. This includes:
 Experiment results are stored in `experiments/`. Use these to compare different model configurations and feature sets.
 
 ## ML Model choice
-Explanation of your choice of models
+I am using logistic regression, support vector machines (SVM), and random forest as my 3 models. These 3 models have different strengths.
 
-## Evaluation of models
-Evaluation of the models developed. Any metrics used in the evaluation should also be
-explained.
+- Logisitic regression - for simple baseline that can handle linear relationships well.
+- SVM - effective for both linear and non-linear classification. 
+- Random forest - can capture non-linear relationships and interactions between features, while also being robust to outliers and less prone to overfitting
+
+## Evaluation of models - Confusion Matrix
+Since this is a classification problem, I can use confusion matrix as the primary evaluation metric.
+
+It is useful because it tells me the number of true positives, false negatives, false positives and true negatives.
+
+This will help me to zoom in on problematic areas as well, because not all wrong classifications are equal.
+
+#### Misclassification possibilities
+(High severity) High as low and low as high
+- Given our problem statement, it is very harmful to predict low efficiency as high efficiency and vice versa. A misclassification like this means we need may think we need to take the grid offline when there is high efficiency. Or we spend resources to increase battery capacity when efficiency is low. 
+
+(Medium severity) Medium as low or high
+- Less severe than `High as low and low as high` misclassification but would still impact operational efficiency, wastage in terms of bringing down the system or preparing more energy storage.
+
+(Medium severity) High as medium
+- This means we miss out on potential for storing more energy. I would classify it as medium severity because I assume that we would have more need for storing more energy as opposed to maintenance
+
+(Low severity) Low as medium
+- Saying a low efficiency day is a medium efficiency day is less harmful. Because we don't need to have maintenance every single time the efficiency is low.
+
+As such, the most serious misclassifications are high as low and low as high.
+In analysing my confusion matrix, I will focus on 
+1. Improving the true positive scores of `high as high` and `low as low`
+2. Reducing the serious misclassifications of `high as low` and `low as high`

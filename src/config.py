@@ -5,7 +5,6 @@ default_config = {
     'random_state': 42,
     'models': {
         'logistic_regression': {
-            'multi_class': 'multinomial',
             'solver': 'lbfgs',
             'max_iter': 1000
         },
@@ -19,5 +18,5 @@ default_config = {
             'gamma': 'scale'
         }
     },    
-    'target_column': 'Daily Solar Panel Efficiency'
+    'target_column': 'daily_solar_efficiency_encoded'
 }
