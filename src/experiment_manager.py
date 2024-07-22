@@ -22,6 +22,7 @@ from feature_engineer import engineer_features
 from data_splitter import split_data
 from model_trainer import train_model
 from model_evaluator import evaluate_model
+from helper import print_heading
 
 class ExperimentManager:
     def __init__(self, config):
@@ -39,8 +40,17 @@ class ExperimentManager:
 
     def run_experiments(self):
         df = load_data(self.config['data_path'], self.config['data_table_name'])
+        print_heading("PREPROCESSING", 1)
         df = preprocess_data(df)
+        print(df.info())
+        print(df.head(10))
+        print(df.describe())
+
+        print_heading("FEATURE ENGINEERING", 1)
         df = engineer_features(df)
+        print(df.info())
+        print(df.head(10))
+        print(df.describe())
 
         X = df.drop(self.config['target_column'], axis=1)
         y = df[self.config['target_column']]
@@ -49,6 +59,7 @@ class ExperimentManager:
             X, y, self.config['test_size'], self.config['random_state'])
 
         for model_name, model_params in self.config['models'].items():
+            print_heading(f"Training and evaluating {model_name}", 2)
             model = train_model(X_train, y_train, model_name, model_params)
             test_results = evaluate_model(model, X_test, y_test)
             
