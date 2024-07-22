@@ -219,7 +219,6 @@ Or, to run individual modules for testing:
 Adjust the pipeline parameters in `src/config.py`. This includes:
 
 - Database connection details
-- Preprocessing steps
 - Test data split proportion
 - Model hyperparameters
 
@@ -318,7 +317,7 @@ low_as_low_Rate improved from 62.2% to 73.2%, which is quite a big jump
 
 This could be because the RBF kernel is a more complex, non-linear decision boundary. Which failed to generalise well for high class. Furthermore, I also kept the number of features used for Machine Learning model to only the essentials. Which could mean the RBF kernel did not have enough datapoints to generalise
 
-There is a noticeable class imbalance, with the medium class being more than twice as frequent as either high or low. This imbalance can significantly affect model performance, SVM which is sensitive to class distribution"
+There is a noticeable class imbalance, with the medium class being more than twice as frequent as either high or low. This imbalance can significantly affect model performance, SVM which is sensitive to class distribution
 
 Let us try to change the weight balance
 
@@ -367,7 +366,7 @@ There is a significant improvement in logistic regression's ability to predict h
 
 There's no change in random forest's critical evaluation metrics. Thus it seems that random forests are inherently more robust to class imbalance in our dataset. The stability of random forest could be due to its ensemble nature and the way it constructs decision trees, which might already be handling the class imbalance to some extent
 
-The fact that logistic regression (and SVM) improved so much with balanced class weights while random forest didn't change suggests that the relationship between our features and the target variable might be more linear than non-linear. This is also supported by the fact that linear SVM kernel significantly outperforms RBF kernel"
+The fact that logistic regression (and SVM) improved so much with balanced class weights while random forest didn't change suggests that the relationship between our features and the target variable might be more linear than non-linear. This is also supported by the fact that linear SVM kernel significantly outperforms RBF kernel
 
 
 Thus far, the 3 models all have a decent classification success rate for important true positives of above 70%, except for random forest's high_as_high_Rate.
