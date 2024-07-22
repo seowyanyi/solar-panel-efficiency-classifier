@@ -83,18 +83,7 @@ def _convert_to_date(df, column_name):
     """
     try:
         # Convert the column to datetime first
-        df[column_name] = pd.to_datetime(df[column_name], format='%d/%m/%Y')
-                
-        print(f"Successfully converted '{column_name}' to date.")
-        print(f"New dtype: {df[column_name].dtype}")
-        
-        # Show some examples of the converted dates
-        print("\nFirst few converted dates:")
-        print(df[column_name].head())
-        
-        # Show min and max dates
-        print(f"\nDate range: from {df[column_name].min()} to {df[column_name].max()}")
-        
+        df[column_name] = pd.to_datetime(df[column_name], format='%d/%m/%Y')        
     except ValueError as e:
         print(f"Error converting '{column_name}' to date: {e}")
         print("Please ensure all dates are in the format 'DD/MM/YYYY'")
