@@ -419,4 +419,27 @@ There is almost no change with 50 trees random forest (compared to 100 trees), b
 
 This means that the model is pretty stable but might be struggling to capture underlying patterns
 
-I have also left out several features during feature engineering, using only a total of 4 features to do prediction. Perhaps that has led to loss of nuanced information and oversimplication
+## Next steps
+Due to a lack of time, I'm not able to fine tune my models further. Here's what I have in mind next:
+
+### Adding more features
+I have left out several features during feature engineering, using only a total of 4 features to do prediction. Perhaps that has led to loss of nuanced information and oversimplication. While the 4 features are good enough to achieve 70+% prediction rate for critical features, there is still a lot of room for improvement.
+
+The first feature I would add in is Min and Max Temperature, because the current 4 features do not have a direct factoring in of temperature.
+
+Maybe `mostly_no_rain` threshold is inaccurate - I can consider adjusting that, or just using Highest 30/60/120 Min Rainfall. 
+
+As I write this, I realise that I did not account for _when_ it rained. Even if the rain is heavy, if it occurs at night, there is no difference to solar panel efficiency in the daytime. Using a combination of temperature, and also Highest 30/60/120 Min Rainfall might give a certain level of proxy to this.
+
+### Hyperparameter tuning
+After attempting to add more features, I would do more hyperparameter tuning. For example:
+
+Logistic Regression
+- Introduce regularization strength parameter C
+  - Higher C values might allow the model to fit the training data more closely, potentially improving its ability to distinguish between classes in complex cases.
+
+Random Forest
+- adjust max_depth to find the right balance between model complexity and generalization
+
+SVM
+- Experiment with different kernels, like changing back to RBF to see whether additional features added have more predictive nuance.
