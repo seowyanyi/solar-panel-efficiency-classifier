@@ -12,8 +12,8 @@ from config import default_config
 from experiment_manager import ExperimentManager
 
 def main():
-    experiment_description = input("Enter a description for this experiment: ")
-    experiment_manager = ExperimentManager(default_config, description=experiment_description)
+    experiment_manager = ExperimentManager(default_config)
+    experiment_manager.get_description()
     experiment_manager.run_experiments()
     experiment_manager.print_results()
     experiment_manager.save_results()

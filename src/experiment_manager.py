@@ -6,11 +6,15 @@ preprocessing, feature engineering, model training, and evaluation. It also hand
 saving and printing of experiment results.
 
 Usage:
-    To test this module, navigate to the project root directory and run:
+    To run this module with a custom description:
+    python3 src/experiment_manager.py --description "Your custom description"
+
+    To run this module with default timestamp description:
     python3 src/experiment_manager.py
 """
 import json
 import os
+import argparse
 from datetime import datetime
 from data_loader import load_data
 from preprocessor import preprocess_data
@@ -20,10 +24,18 @@ from model_trainer import train_model
 from model_evaluator import evaluate_model
 
 class ExperimentManager:
-    def __init__(self, config, description=""):
+    def __init__(self, config):
         self.config = config
         self.results = {}
-        self.description = description
+        self.description = None
+
+    def get_description(self):
+        parser = argparse.ArgumentParser(description="Run machine learning experiments")
+        parser.add_argument("--description", type=str, help="Description for the experiment")
+        args = parser.parse_args()
+        
+        self.description = args.description if args.description else datetime.now().strftime("%d_%b_%Y_%H_%M_%S")
+        return self.description
 
     def run_experiments(self):
         df = load_data(self.config['data_path'], self.config['data_table_name'])
@@ -49,7 +61,6 @@ class ExperimentManager:
         timestamp = datetime.now().strftime("%d_%b_%Y_%H_%M_%S")
         filename = f"results_{timestamp}.json"
         
-        # Create experiments directory if it doesn't exist
         experiments_dir = os.path.join(os.path.dirname(os.path.dirname(__file__)), 'experiments')
         os.makedirs(experiments_dir, exist_ok=True)
         
@@ -72,11 +83,16 @@ class ExperimentManager:
             print(f"\nResults for {model_name}:")
             print(json.dumps(results, sort_keys=True, indent=4))
 
+def parse_args():
+    parser = argparse.ArgumentParser(description="Run machine learning experiments")
+    parser.add_argument("--description", type=str, help="Description for the experiment")
+    return parser.parse_args()
+
 if __name__ == "__main__":
     from config import default_config
     
-    experiment_description = input("Enter a description for this experiment: ")
-    experiment_manager = ExperimentManager(default_config, description=experiment_description)
+    experiment_manager = ExperimentManager(default_config)
+    experiment_manager.get_description()
     experiment_manager.run_experiments()
     experiment_manager.print_results()
     experiment_manager.save_results()
